@@ -1,0 +1,12 @@
+[project]
+name = "avr-inquisitor-agent"
+version = "0.1.0"
+description = "AVR Inquisitor: fixed-tool archival verifier agent (Mistral Agents SDK)"
+requires-python = ">=3.12"
+dependencies = [
+    "mistralai-agents==1.1.0",
+    "opentelemetry-sdk<1.46",
+]
+
+[tool.mistralai.agents]
+entrypoint = "main:agent"
