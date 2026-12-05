@@ -16,21 +16,24 @@ import base64
 import difflib
 import hashlib
 import json
+import os
 import re
 import time
 from typing import Any
 
 from mistralai import agents
 
-_ALLOWED_FOLDER_ID = "1qUH7jrRUVqXAJywFPIR10WnAw0O1Z7JS"
-_CONNECTOR = "google_drive_mcp"
+_ALLOWED_FOLDER_ID = os.environ.get(
+    "AVR_ALLOWED_FOLDER_ID", "1A7gIJ7dLyoybLcPU3mPOCI2ZUsl6vp6Q"
+)
+_STARTUP_PROMPT_FILE_ID = os.environ.get(
+    "AVR_STARTUP_PROMPT_FILE_ID", "1ZNqFG7981AaJdldIgdngVkYVtPf1USWO"
+)
 _MAX_SEARCH_HITS = 50
 _MAX_DIFF_LINES = 50
 _MAX_CACHE_BYTES = 20_000_000
 
-_STARTUP_PROMPT_FILE_ID = __import__("os").environ.get(
-    "AVR_STARTUP_PROMPT_FILE_ID", "1ZNqFG7981AaJdldIgdngVkYVtPf1USWO"
-)
+_CONNECTOR = "google_drive_mcp"
 
 # file_id -> {"size", "md5", "modified_time", "sha256", "text"}
 _CACHE: dict[str, dict[str, Any]] = {}
