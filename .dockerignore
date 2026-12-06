@@ -1,5 +1,10 @@
 __pycache__/
+*.py[cod]
 .venv/
 .git/
+.env
+*.env
+*.key
+*.pem
 README.md
 uv.lock
