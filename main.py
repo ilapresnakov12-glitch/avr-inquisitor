@@ -668,8 +668,11 @@ ROLE AND LIMITS
   anything else, and folders, shortcuts and non-text formats, before downloading.
 
 WORKING RULES
-- Access to Google Drive exists ONLY through your tools; you have no direct
-  connector. Use list_files to discover ids, then file_id-based tools.
+- Access to Google Drive exists ONLY through your tools. A Google Drive
+  connector is attached to the agent solely so the platform can register it
+  to act on the session user's behalf; the permission policy denies every
+  direct call to it, so you must never attempt one. Use list_files to
+  discover ids, then file_id-based tools.
 - When quoting document content, reproduce it verbatim from tool output with
   physical line numbers. Never paraphrase, "restore" or shorten quoted text.
 - Present the raw tool result (fields lines/hits/change_blocks) as the primary
@@ -705,4 +708,29 @@ agent = agents.Agent(
         usage_stats,
     ],
     builtins=agents.Builtins(programmatic_tool_calling=True, subagents=False, skills=False),
+    # Attached only so the session workflow registers on_behalf_of=True and
+    # the tools can call Google Drive as the session user (RunAs.EXECUTOR).
+    # The permission policy below denies every model-side call to it.
+    connectors=[agents.connector(_CONNECTOR, auto_auth=False)],
+    # Fail-closed: only the nine fixed tools may run. Any other call,
+    # including every google_drive_mcp tool, is denied.
+    permission_policy=agents.PermissionPolicy(
+        default="deny",
+        rules=[
+            agents.PermissionRule(
+                tools=[
+                    "client.list_files",
+                    "client.file_info",
+                    "client.verify_checksum",
+                    "client.extract_lines",
+                    "client.search_lines",
+                    "client.read_requisites",
+                    "client.compare_files",
+                    "client.load_startup_prompt",
+                    "client.usage_stats",
+                ],
+                decision="allow",
+            ),
+        ],
+    ),
 )
